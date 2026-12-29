@@ -30,16 +30,22 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Fetch previous live snapshot
+        run: |
+          mkdir -p data
+          curl -fsSL --max-time 40 "https://patton525.github.io/hotspot/?t=$(date +%s)" -o data/prev-live.html || rm -f data/prev-live.html
+
       - name: Crawl and build
         run: |
           node scripts/actions-prepare.js
-          node scripts/refresh-seed.js
+          node scripts/refresh-seed.js || (sleep 15 && node scripts/refresh-seed.js)
           node scripts/build-web.js
           mkdir -p dist
           cp web/index.html dist/index.html
           cp web/version.json dist/version.json
 
       - name: Record heartbeat
+        continue-on-error: true
         run: |
           node -e "const fs=require('fs');const v=JSON.parse(fs.readFileSync('web/version.json','utf8'));fs.writeFileSync('data/last-run.json',JSON.stringify({lastRun:new Date().toISOString(),batchId:v.batchId,generatedAtText:v.generatedAtText,articles:v.articles,ads:v.ads},null,2)+'\n');"
           git config user.name "hotspot-radar-bot"
