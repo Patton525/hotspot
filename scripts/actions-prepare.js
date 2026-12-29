@@ -20,7 +20,11 @@ function main() {
       }
     } catch (e) {}
   }
-  const candidates = [path.join(ROOT, 'index.html'), path.join(ROOT, 'web', 'index.html')];
+  const candidates = [
+    path.join(ROOT, 'data', 'prev-live.html'),
+    path.join(ROOT, 'index.html'),
+    path.join(ROOT, 'web', 'index.html')
+  ];
   const htmlFile = candidates.find((f) => fs.existsSync(f));
   if (!htmlFile) {
     console.log('未找到上一版 index.html，将按首次抓取处理');
