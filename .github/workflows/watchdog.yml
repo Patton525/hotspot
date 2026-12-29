@@ -1,0 +1,49 @@
+name: Hotspot Radar Watchdog
+
+on:
+  schedule:
+    - cron: "13 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Restart update chain if it has stopped
+        env:
+          PAT: ${{ secrets.HOTSPOT_PAT }}
+        run: |
+          node - <<'NODE'
+          const https = require('https');
+          const token = process.env.PAT;
+          const repo = process.env.GITHUB_REPOSITORY;
+          function req(method, path, body) {
+            return new Promise((resolve, reject) => {
+              const payload = body ? Buffer.from(JSON.stringify(body)) : null;
+              const r = https.request({ hostname: 'api.github.com', path, method, timeout: 30000,
+                headers: Object.assign({ Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'hotspot-watchdog' }, payload ? { 'Content-Type': 'application/json', 'Content-Length': payload.length } : {}) },
+                (res) => { const c = []; res.on('data', d => c.push(d)); res.on('end', () => resolve({ status: res.statusCode, text: Buffer.concat(c).toString() })); });
+              r.on('error', reject);
+              if (payload) r.write(payload);
+              r.end();
+            });
+          }
+          (async () => {
+            const res = await req('GET', `/repos/${repo}/actions/workflows/auto-update.yml/runs?per_page=10`);
+            const data = JSON.parse(res.text);
+            const runs = (data.workflow_runs || []).map(x => ({ status: x.status, created: new Date(x.created_at).getTime(), id: x.id }));
+            const active = runs.find(x => x.status === 'in_progress' || x.status === 'queued');
+            const latest = runs[0];
+            const ageMin = latest ? (Date.now() - latest.created) / 60000 : 9999;
+            console.log(`active=${active ? active.id : 'none'} latest=${latest ? latest.id : 'none'} age=${ageMin.toFixed(1)}min`);
+            if (active || ageMin < 20) { console.log('chain healthy, skip'); return; }
+            const d = await req('POST', `/repos/${repo}/actions/workflows/auto-update.yml/dispatches`, { ref: 'main' });
+            console.log('restart dispatch HTTP ' + d.status + ' ' + d.text.slice(0, 200));
+            if (d.status !== 204) process.exit(1);
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
