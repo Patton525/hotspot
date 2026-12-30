@@ -1,0 +1,342 @@
+/* 全局基础样式（页面级样式在各自 wxss 中；自定义组件样式各自隔离） */
+page {
+  background-color: #f5f1e8;
+  color: #1b1a17;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+view,
+text,
+image,
+scroll-view,
+input,
+button {
+  box-sizing: border-box;
+}
+
+.page-shell {
+  min-height: 100vh;
+  padding-bottom: 56rpx;
+}
+
+.serif {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+}
+
+/* ============ 报头 ============ */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 30rpx 32rpx 6rpx;
+}
+
+.masthead__kicker {
+  font-size: 20rpx;
+  letter-spacing: 4rpx;
+  color: #e2542c;
+  font-weight: 700;
+  margin-bottom: 8rpx;
+}
+
+.masthead__title {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 66rpx;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 2rpx;
+  color: #1b1a17;
+}
+
+.masthead__subtitle {
+  font-size: 23rpx;
+  color: #7d776a;
+  margin-top: 10rpx;
+  letter-spacing: 1rpx;
+}
+
+.masthead__date {
+  text-align: right;
+  padding-left: 22rpx;
+  border-left: 2rpx solid rgba(27, 26, 23, 0.18);
+  margin-bottom: 6rpx;
+  flex-shrink: 0;
+}
+
+.masthead__day {
+  display: block;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 44rpx;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #1b1a17;
+}
+
+.masthead__week {
+  display: block;
+  font-size: 22rpx;
+  color: #8a8578;
+  margin-top: 6rpx;
+  letter-spacing: 2rpx;
+}
+
+/* ============ 更新状态条（深色胶囊） ============ */
+.updater {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 22rpx 32rpx 0;
+  padding: 10rpx 10rpx 10rpx 26rpx;
+  background: #1b1a17;
+  color: #f5f1e8;
+  border-radius: 999rpx;
+  min-height: 76rpx;
+}
+
+.updater__left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.updater__dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  margin-right: 14rpx;
+  flex-shrink: 0;
+}
+
+.updater__dot--live {
+  background: #5be49b;
+  box-shadow: 0 0 0 6rpx rgba(91, 228, 155, 0.2);
+}
+
+.updater__dot--local {
+  background: #f6b44c;
+  box-shadow: 0 0 0 6rpx rgba(246, 180, 76, 0.2);
+}
+
+.updater__label {
+  font-size: 22rpx;
+  font-weight: 600;
+  letter-spacing: 0.5rpx;
+}
+
+.updater__sep {
+  margin: 0 12rpx;
+  color: rgba(245, 241, 232, 0.35);
+}
+
+.updater__countdown {
+  font-size: 22rpx;
+  color: #cfc8b8;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.updater__btn {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  padding: 12rpx 26rpx;
+  border-radius: 999rpx;
+  background: #f5f1e8;
+  color: #1b1a17;
+  font-size: 22rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.updater__btn--busy {
+  opacity: 0.55;
+}
+
+/* ============ 数据源提示条 ============ */
+.tipbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18rpx 32rpx 0;
+  padding: 18rpx 22rpx;
+  background: #fff3e4;
+  border: 1rpx solid #f3d2b3;
+  border-radius: 18rpx;
+  color: #964a16;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.tipbar__text {
+  flex: 1;
+  padding-right: 12rpx;
+}
+
+.tipbar__arrow {
+  font-size: 30rpx;
+  color: #b86a35;
+  line-height: 1;
+}
+
+/* ============ 分类标签（文章 / 广告） ============ */
+.tag-pill {
+  display: inline-block;
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+  font-size: 20rpx;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.5rpx;
+  white-space: nowrap;
+}
+
+.cat--society {
+  background: #e6eeff;
+  color: #1d4ed8;
+}
+
+.cat--politics {
+  background: #fdebe8;
+  color: #b42318;
+}
+
+.cat--market {
+  background: #e2f4ec;
+  color: #0b7a55;
+}
+
+.cat--marketing {
+  background: #ede6ff;
+  color: #6428d9;
+}
+
+.cat--copy {
+  background: #fff0d6;
+  color: #b45f06;
+}
+
+.cat--tech {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.cat--creative {
+  background: #fce7f3;
+  color: #be185d;
+}
+
+.cat--script {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* ============ 区块标题 ============ */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 38rpx 32rpx 4rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 2rpx solid #1b1a17;
+}
+
+.section-head__title {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 34rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  color: #1b1a17;
+}
+
+.section-head__meta {
+  font-size: 22rpx;
+  color: #8a8578;
+}
+
+/* ============ 页脚 ============ */
+.footer {
+  margin: 56rpx 32rpx 24rpx;
+  text-align: center;
+  color: #8a8578;
+  font-size: 22rpx;
+  line-height: 1.75;
+}
+
+.footer__rule {
+  width: 56rpx;
+  height: 6rpx;
+  border-radius: 3rpx;
+  background: #e2542c;
+  margin: 0 auto 22rpx;
+}
+
+.footer__main {
+  display: block;
+  color: #4b473e;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.footer__sub {
+  display: block;
+  word-break: break-all;
+}
+
+/* ============ 空状态 / 加载 ============ */
+.empty {
+  padding: 110rpx 56rpx 60rpx;
+  text-align: center;
+}
+
+.empty__icon {
+  width: 108rpx;
+  height: 108rpx;
+  line-height: 104rpx;
+  margin: 0 auto 26rpx;
+  border-radius: 50%;
+  border: 3rpx dashed #c9c1b1;
+  color: #b3aa98;
+  font-size: 48rpx;
+  font-family: "Songti SC", "STSong", serif;
+}
+
+.empty__title {
+  display: block;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #1b1a17;
+}
+
+.empty__desc {
+  display: block;
+  font-size: 24rpx;
+  color: #8a8578;
+  margin-top: 12rpx;
+  line-height: 1.6;
+}
+
+.empty__btn {
+  display: inline-block;
+  margin-top: 34rpx;
+  padding: 18rpx 46rpx;
+  border-radius: 999rpx;
+  background: #1b1a17;
+  color: #f5f1e8;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.loading {
+  padding: 140rpx 0 100rpx;
+  text-align: center;
+  color: #8a8578;
+  font-size: 24rpx;
+  letter-spacing: 1rpx;
+}
