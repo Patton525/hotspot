@@ -644,30 +644,28 @@ async function fetchDigitalingArchive(now) {
   const cacheFresh = cache.updatedAt && cur - cache.updatedAt < DL_CACHE_FRESH_MS && cache.items.length > 0;
   if (cacheFresh) return cache.items;
 
-  let stamp = '';
-  try {
-    const res = await fetchText('https://www.digitaling.com/projects/all', { timeout: 15000 });
-    const dm = res.body.match(/data-stamp="(\d+)"/);
-    if (dm) stamp = dm[1];
-  } catch (e) { /* 使用默认 stamp */ }
-  if (!stamp) stamp = String(Math.floor(cur / 1000));
+  const stamp = String(Math.floor(cur / 1000));
 
   const existingUrls = new Set((cache.items || []).map((it) => it.url).filter(Boolean));
   const cacheNewest = (cache.items || []).reduce((m, it) => Math.max(m, it.publishedAt || 0), 0);
   const maxPages = DL_MAX_PAGES;
   const fetched = [];
   let stop = false;
+  let fetchFailed = false;
   const fetchOne = async (page) => {
     const body = 'page=' + page + '&type=projects/all&indu=0&stamp=' + encodeURIComponent(stamp);
-    const r = await fetch('https://www.digitaling.com/api/projectList', {
+    const opts = {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
         'X-Requested-With': 'XMLHttpRequest',
-        Referer: 'https://www.digitaling.com/projects/all'
+        Referer: 'https://www.digitaling.com/projects/all',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36'
       },
       body
-    });
+    };
+    if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) opts.signal = AbortSignal.timeout(12000);
+    const r = await fetch('https://www.digitaling.com/api/projectList', opts);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     if (!j || j.isSuccess != 1) return { ok:false, items: [] };
@@ -685,7 +683,10 @@ async function fetchDigitalingArchive(now) {
     );
     for (const r of results) {
       if (!r.ok || !r.items.length) {
-        if (!r.ok) console.warn('[digitalingArchive] page ' + r.page + ' failed: ' + (r.err || 'empty response'));
+        if (!r.ok) {
+          fetchFailed = true;
+          console.warn('[digitalingArchive] page ' + r.page + ' failed: ' + (r.err || 'empty response'));
+        }
         stop = true;
         continue;
       }
@@ -712,6 +713,7 @@ async function fetchDigitalingArchive(now) {
   (cache.items || []).forEach(add);
   const all = [...merged.values()].sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0));
   console.log('[digitalingArchive] refreshed: fetched=' + fetched.length + ', total=' + all.length);
+  if (fetchFailed) console.warn('[digitalingArchive] 本次抓取失败（云端 IP 可能被数英网限制），保留已有归档 ' + all.length + ' 条');
 
   if (fetched.length || !cache.items.length) {
     try {
@@ -798,7 +800,7 @@ async function fetchMeihuaArchive(now) {
 
   let client = '';
   try {
-    const res = await fetchText('https://www.meihua.info/shots!2!0!0!0!0', { timeout: 16000 });
+    const res = await fetchText('https://www.meihua.info/shots!2!0!0!0!0', { timeout: 4000 });
     const m = res.body.match(/"clientCode":"([a-zA-Z0-9]+)"/);
     if (m) client = m[1];
   } catch (e) {
