@@ -1,0 +1,18 @@
+﻿name: diag
+on: workflow_dispatch
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: check digitaling from cloud
+        run: |
+          echo "--- mobile projects ---"
+          curl -sS -o /tmp/m.html -w "mobile_http=%{http_code} size=%{size_download}\n" -A "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1" --max-time 20 "https://m.digitaling.com/projects" || true
+          grep -o "腾讯：烟火里的AI" /tmp/m.html | head -1 || true
+          grep -o "eImg/cover/[0-9]*/" /tmp/m.html | head -3 || true
+          echo "--- api post ---"
+          curl -sS -o /tmp/a.json -w "api_http=%{http_code} size=%{size_download}\n" -X POST -H "Content-Type: application/x-www-form-urlencoded" -H "X-Requested-With: XMLHttpRequest" -H "Referer: https://www.digitaling.com/projects/all" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" --data "page=1&type=projects/all&indu=0&stamp=1798598400" --max-time 20 "https://www.digitaling.com/api/projectList" || true
+          head -c 160 /tmp/a.json || true
+          echo
+          echo "--- mobile detail ---"
+          curl -sS -o /tmp/d.html -w "detail_http=%{http_code} size=%{size_download}\n" -A "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1" --max-time 20 "https://m.digitaling.com/projects/385482.html" || true
