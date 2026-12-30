@@ -613,8 +613,8 @@ async function fetchSocialBetaArchive(now) {
 /* ----------------------------- 数英项目库历史归档（用于每日品牌广告精选） ----------------------------- */
 const DL_ARCHIVE_FILE = path.join(__dirname, '..', '..', '..', 'data', 'ads-digitaling-archive.json');
 const DL_ARCHIVE_START = SB_ARCHIVE_START;
-const DL_MAX_PAGES = 220;
-const DL_REFRESH_PAGES = 3;
+const DL_MAX_PAGES = 260;
+const DL_CACHE_FRESH_MS = 5 * 60 * 1000;
 
 function mapDigitalingApiItem(it) {
   if (!it || !it.proId || !it.title) return null;
@@ -641,7 +641,8 @@ async function fetchDigitalingArchive(now) {
     const raw = JSON.parse(fs.readFileSync(DL_ARCHIVE_FILE, 'utf8'));
     if (raw && Array.isArray(raw.items)) cache = raw;
   } catch (e) { /* 首次无缓存 */ }
-  const cacheFresh = cache.updatedAt && cur - cache.updatedAt < 12 * 3600 * 1000 && cache.items.length > 0;
+  const cacheFresh = cache.updatedAt && cur - cache.updatedAt < DL_CACHE_FRESH_MS && cache.items.length > 0;
+  if (cacheFresh) return cache.items;
 
   let stamp = '';
   try {
@@ -651,9 +652,10 @@ async function fetchDigitalingArchive(now) {
   } catch (e) { /* 使用默认 stamp */ }
   if (!stamp) stamp = String(Math.floor(cur / 1000));
 
-  const maxPages = cacheFresh ? DL_REFRESH_PAGES : DL_MAX_PAGES;
+  const existingUrls = new Set((cache.items || []).map((it) => it.url).filter(Boolean));
+  const cacheNewest = (cache.items || []).reduce((m, it) => Math.max(m, it.publishedAt || 0), 0);
+  const maxPages = DL_MAX_PAGES;
   const fetched = [];
-  let totalPages = 1;
   let stop = false;
   const fetchOne = async (page) => {
     const body = 'page=' + page + '&type=projects/all&indu=0&stamp=' + encodeURIComponent(stamp);
@@ -666,30 +668,33 @@ async function fetchDigitalingArchive(now) {
       },
       body
     });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
-    if (!j || j.isSuccess != 1) return { items: [], total: totalPages };
-    return { items: Array.isArray(j.content) ? j.content : [], total: Number(j.totalpage) || totalPages };
+    if (!j || j.isSuccess != 1) return { ok:false, items: [] };
+    return { ok:true, items: Array.isArray(j.content) ? j.content : [] };
   };
-  for (let start = 2; start <= maxPages && !stop; start += 2) {
+  // 从第 1 页开始抓取（此前从第 2 页起跳，导致漏掉最新一期项目）；
+  // 已归档时抓到「本页最新时间不晚于缓存最新时间」即停止，避免每次重复全量翻页。
+  for (let start = 1; start <= maxPages && !stop; start += 2) {
     const pages = [];
     for (let p = start; p < start + 2 && p <= maxPages; p++) pages.push(p);
     const results = await Promise.all(
-      pages.map((p) => fetchOne(p).catch(() => ({ items: [], total: totalPages })))
+      pages.map((p) => fetchOne(p).catch(() => ({ ok:false, items: [] })))
     );
     for (const r of results) {
-      if (r.total > totalPages) totalPages = r.total;
-      if (!r.items.length) { stop = true; continue; }
+      if (!r.ok || !r.items.length) { stop = true; continue; }
+      let pageMax = 0;
       let sawOld = false;
       r.items.forEach((raw) => {
         const it = mapDigitalingApiItem(raw);
-        if (!it) return;
-        if (!it.publishedAt) return;
+        if (!it || !it.publishedAt) return;
+        if (it.publishedAt > pageMax) pageMax = it.publishedAt;
         if (it.publishedAt < DL_ARCHIVE_START) { sawOld = true; return; }
-        fetched.push(it);
+        if (!existingUrls.has(it.url)) fetched.push(it);
       });
       if (sawOld) stop = true;
+      if (cacheNewest && pageMax && pageMax <= cacheNewest) stop = true;
     }
-    if (start > totalPages) stop = true;
   }
 
   const merged = new Map();
@@ -707,6 +712,133 @@ async function fetchDigitalingArchive(now) {
       const tmp = DL_ARCHIVE_FILE + '.tmp';
       fs.writeFileSync(tmp, JSON.stringify({ updatedAt: cur, items: all }), 'utf8');
       fs.renameSync(tmp, DL_ARCHIVE_FILE);
+    } catch (e) { /* 写入失败不影响本次返回 */ }
+  }
+  return all;
+}
+
+/* ----------------------------- 梅花网作品库历史归档（用于每日品牌广告精选） ----------------------------- */
+const MH_ARCHIVE_FILE = path.join(__dirname, '..', '..', '..', 'data', 'ads-meihua-archive.json');
+const MH_ARCHIVE_START = SB_ARCHIVE_START;
+const MH_MAX_PAGES = 130;
+const MH_PAGE_SIZE = 45;
+const MH_CACHE_FRESH_MS = 5 * 60 * 1000;
+const MH_CLIENT_FALLBACK = '6e34b1d3c1966e2ad0e3341fba0d904a';
+
+function mapMeihuaApiItem(it) {
+  if (!it || !it.compositionId || !it.title) return null;
+  const ts = Number(it.gmtPublish) || null;
+  const cover = String(it.cover || '').trim();
+  let tags = [];
+  if (Array.isArray(it.tags)) {
+    tags = it.tags.map((tag) => {
+      if (typeof tag === 'string') return tag;
+      if (tag && typeof tag === 'object') return tag.name || tag.tagName || tag.title || '';
+      return '';
+    }).map((s) => T.cleanText(s)).filter(Boolean).slice(0, 4);
+  }
+  return {
+    title: T.cleanText(it.title),
+    url: 'https://www.meihua.info/shots/' + it.compositionId,
+    summary: T.truncate(T.cleanText(it.summary || ''), 140),
+    cover: cover ? cover + '?imageMogr2/thumbnail/!640x480r/size-limit/80k/gravity/center/crop/640x480' : '',
+    publishedAt: ts,
+    source: '梅花网',
+    sourceKey: 'meihua_archive',
+    brand: T.cleanText(it.brandName || ''),
+    agency: T.cleanText(it.orgAuthorName || it.authorName || ''),
+    tags,
+    heat: Number(it.views) || 0
+  };
+}
+
+async function fetchMeihuaPage(page, client) {
+  const terms = {
+    term: { type: 2 },
+    recommended: false,
+    page,
+    limit: MH_PAGE_SIZE,
+    sort: [{ key: 'gmtPublish', value: 'desc' }]
+  };
+  const body = 'client=' + encodeURIComponent(client) + '&terms=' + encodeURIComponent(JSON.stringify(terms));
+  const opts = {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+      'X-Requested-With': 'XMLHttpRequest',
+      Referer: 'https://www.meihua.info/shots!2!0!0!0!0',
+      Origin: 'https://www.meihua.info'
+    },
+    body
+  };
+  if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) opts.signal = AbortSignal.timeout(16000);
+  const r = await fetch('https://rest.meihua.info/composition/compositions', opts);
+  if (!r.ok) return { ok: false, items: [] };
+  const j = await r.json();
+  if (!j || !j.success || !j.data) return { ok: false, items: [] };
+  return { ok: true, items: Array.isArray(j.data.list) ? j.data.list : [] };
+}
+
+async function fetchMeihuaArchive(now) {
+  const cur = now || Date.now();
+  let cache = { updatedAt: 0, items: [] };
+  try {
+    const raw = JSON.parse(fs.readFileSync(MH_ARCHIVE_FILE, 'utf8'));
+    if (raw && Array.isArray(raw.items)) cache = raw;
+  } catch (e) { /* 首次无缓存 */ }
+  const cacheFresh = cache.updatedAt && cur - cache.updatedAt < MH_CACHE_FRESH_MS && cache.items.length > 0;
+  if (cacheFresh) return cache.items;
+
+  let client = '';
+  try {
+    const res = await fetchText('https://www.meihua.info/shots!2!0!0!0!0', { timeout: 16000 });
+    const m = res.body.match(/"clientCode":"([a-zA-Z0-9]+)"/);
+    if (m) client = m[1];
+  } catch (e) { /* 页面无法访问时用兜底 client */ }
+  if (!client) client = MH_CLIENT_FALLBACK;
+
+  const existingUrls = new Set((cache.items || []).map((it) => it.url).filter(Boolean));
+  const cacheNewest = (cache.items || []).reduce((m, it) => Math.max(m, it.publishedAt || 0), 0);
+  const fetched = [];
+  let stop = false;
+
+  for (let start = 1; start <= MH_MAX_PAGES && !stop; start += 3) {
+    const pages = [];
+    for (let p = start; p < start + 3 && p <= MH_MAX_PAGES; p++) pages.push(p);
+    const results = await Promise.all(
+      pages.map((p) => fetchMeihuaPage(p, client).catch(() => ({ ok: false, items: [] })))
+    );
+    for (const r of results) {
+      if (!r.ok || !r.items.length) { stop = true; continue; }
+      let pageMax = 0;
+      let sawOld = false;
+      r.items.forEach((raw) => {
+        const it = mapMeihuaApiItem(raw);
+        if (!it || !it.publishedAt) return;
+        if (it.publishedAt > pageMax) pageMax = it.publishedAt;
+        if (it.publishedAt < MH_ARCHIVE_START) { sawOld = true; return; }
+        if (!existingUrls.has(it.url)) fetched.push(it);
+      });
+      if (sawOld) stop = true;
+      if (cacheNewest && pageMax && pageMax <= cacheNewest) stop = true;
+    }
+  }
+
+  const merged = new Map();
+  const add = (it) => {
+    if (!it || !it.url || !it.publishedAt || it.publishedAt < MH_ARCHIVE_START) return;
+    if (!merged.has(it.url)) merged.set(it.url, it);
+  };
+  fetched.forEach(add);
+  (cache.items || []).forEach(add);
+  const all = [...merged.values()].sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0));
+
+  if (fetched.length || !cache.items.length) {
+    try {
+      fs.mkdirSync(path.dirname(MH_ARCHIVE_FILE), { recursive: true });
+      const tmp = MH_ARCHIVE_FILE + '.tmp';
+      fs.writeFileSync(tmp, JSON.stringify({ updatedAt: cur, items: all }), 'utf8');
+      fs.renameSync(tmp, MH_ARCHIVE_FILE);
     } catch (e) { /* 写入失败不影响本次返回 */ }
   }
   return all;
@@ -745,5 +877,6 @@ module.exports = {
   fetchSocialBetaCampaigns,
   fetchSocialBetaArchive,
   fetchDigitalingArchive,
+  fetchMeihuaArchive,
   parseSocialBetaDate
 };
