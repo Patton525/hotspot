@@ -228,7 +228,7 @@ async function fetchDigitalingHot() {
 }
 
 /** 数英网 · 多关键词搜索（文案 / 广告语 / 金句 / 广告片 / 品牌文案 / slogan），按最新排序 */
-const COPY_KEYWORDS = ['文案', '广告语', '金句', '广告片', '品牌文案', 'slogan'];
+const COPY_KEYWORDS = ['文案', '广告语', '金句', '广告片', '品牌文案', 'slogan', '广告文案', '文案策划', '神文案'];
 
 async function fetchDigitalingCopyOne(keyword, sourceKey) {
   const url = 'https://www.digitaling.com/search/articles/?kw=' + encodeURIComponent(keyword);
@@ -266,7 +266,7 @@ async function fetchDigitalingCopyOne(keyword, sourceKey) {
 }
 
 /** 数英网 · 脚本 / 影视剧 / AI 剧作相关检索 */
-const SCRIPT_KEYWORDS = ['短剧', '微短剧', 'AI短剧', '剧本', '编剧', 'AI编剧', 'AI剧作', '影视剧', '剧集', 'AI漫剧', '漫剧', '网文改编', '短剧出海', '剧本创作', '短剧营销', '影视营销', 'AI影视', 'AI剧本', '小说改编', 'AIGC短剧', '真人短剧', '分镜'];
+const SCRIPT_KEYWORDS = ['短剧', '微短剧', 'AI短剧', '剧本', '编剧', 'AI编剧', 'AI剧作', '影视剧', '剧集', 'AI漫剧', '漫剧', '网文改编', '短剧出海', '剧本创作', '短剧营销', '影视营销', 'AI影视', 'AI剧本', '小说改编', 'AIGC短剧', '真人短剧', '分镜', '品牌短剧', '短剧行业', '影视制作', '影视创作'];
 
 async function fetchDigitalingScript() {
   const results = await Promise.all(
@@ -293,7 +293,7 @@ async function fetchDigitalingCopy() {
 }
 
 /** 数英网 · 多关键词搜索（品牌营销 / 广告案例 / 创意），用于扩充品牌营销文章池并覆盖 2025 年以来的内容 */
-const MARKETING_KEYWORDS = ['营销', '品牌', '广告', '案例', '创意', '联名', '代言', '洞察'];
+const MARKETING_KEYWORDS = ['营销', '品牌', '广告', '案例', '创意', '联名', '代言', '洞察', '海报', '短片', '视觉设计', '广告创意'];
 
 async function fetchDigitalingMarketing() {
   const results = await Promise.all(
