@@ -1,9 +1,16 @@
 ﻿name: diag
 on: workflow_dispatch
 jobs:
-  diag:
-    runs-on: ubuntu-latest
+  diag_macos:
+    runs-on: macos-latest
     steps:
-      - name: check rsshub instances
-        run: |
-          for pair in "official|https://rsshub.app/digitaling/projects/all" "rssforever|https://rsshub.rssforever.com/digitaling/projects/all" "pseudoyu|https://rsshub.pseudoyu.com/digitaling/projects/all" "moeyy|https://rsshub.moeyy.xyz/digitaling/projects/all" "liumingye|https://rsshub.liumingye.cn/digitaling/projects/all" "ktachibana|https://rsshub.ktachibana.party/digitaling/projects/all" "woodland|https://rsshub.woodland.cafe/digitaling/projects/all" "niceboy|https://rsshub.niceboy.run/digitaling/projects/all" "zhongren|https://rsshub.zhongren.fun/digitaling/projects/all"; do name="${pair%%|*}"; url="${pair#*|}"; echo "--- $name ---"; curl -sS -L -o "/tmp/$name.out" -w "http=%{http_code} size=%{size_download}\n" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36" --max-time 25 "$url" || true; head -c 120 "/tmp/$name.out" || true; echo; echo "items=$(grep -c '<item>' /tmp/$name.out 2>/dev/null || true)"; grep -o '<title><!\[CDATA\[[^]]*' "/tmp/$name.out" | head -2 || true; done
+      - run: echo "macos"; curl -sS -o /tmp/macos.out -w "http=%{http_code} size=%{size_download}\n" -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/124.0 Safari/537.36" --max-time 20 "https://www.digitaling.com/projects/all" || true; head -c 160 /tmp/macos.out || true; echo; curl -sS -o /tmp/macosapi.out -w "api_http=%{http_code} size=%{size_download}\n" -A "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1" --max-time 20 "https://m.digitaling.com/api/getProjects/p/1" || true; head -c 100 /tmp/macosapi.out || true
+  diag_arm:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - run: echo "arm"; curl -sS -o /tmp/arm.out -w "http=%{http_code} size=%{size_download}\n" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36" --max-time 20 "https://www.digitaling.com/projects/all" || true; head -c 160 /tmp/arm.out || true
+  diag_win:
+    runs-on: windows-latest
+    steps:
+      - shell: pwsh
+        run: try { $r=Invoke-WebRequest -Uri "https://www.digitaling.com/projects/all" -UseBasicParsing -TimeoutSec 20; Write-Output "win http=$($r.StatusCode) len=$($r.Content.Length)" } catch { Write-Output "win ERR $($_.Exception.Message)" }
