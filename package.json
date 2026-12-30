@@ -1,0 +1,15 @@
+{
+  "name": "hot-radar-miniprogram",
+  "version": "1.0.0",
+  "private": true,
+  "description": "热点雷达：每 10 分钟自动更新 50 篇热点文章 + 20 条品牌广告的微信小程序 / 网页版（原生 JS + 云开发）",
+  "scripts": {
+    "refresh": "node scripts/refresh-seed.js",
+    "validate": "node scripts/validate-project.js",
+    "preview": "node scripts/make-preview.js",
+    "web": "node scripts/build-web.js --fetch",
+    "auto": "node scripts/auto-update.js",
+    "server": "node scripts/server-update.js",
+    "upload-covers": "node scripts/upload-covers.js"
+  }
+}
