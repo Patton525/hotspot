@@ -915,7 +915,7 @@ h1,h2,h3,p,dl,dd,dt{margin:0;}
 .chip:hover{background:rgba(255,226,74,.6);}
 
 /* 栏目标签：统一纸白描边，仅广告灵感保留黄色 */
-.tag,.tag.cat--society,.tag.cat--politics,.tag.cat--market,.tag.cat--marketing,.tag.cat--copy,.tag.cat--script{background:rgba(255,249,238,.92)!important;color:var(--ink)!important;box-shadow:none;font-weight:700;}
+.tag,.tag.cat--society,.tag.cat--politics,.tag.cat--market,.tag.cat--marketing,.tag.cat--creative,.tag.cat--copy,.tag.cat--script,.tag.cat--tech{background:rgba(255,249,238,.92)!important;color:var(--ink)!important;box-shadow:none;font-weight:700;}
 .tag--camp,.kind--camp{background:var(--dopa-yellow)!important;color:var(--ink)!important;box-shadow:none;}
 
 /* 区块标题与时间归档：去彩色投影，保留荧光笔黄 */
@@ -1004,12 +1004,14 @@ window.__FEED__ = /*__FEED_JSON__*/;
   var FEED = window.__FEED__;
   var CATS = [
     { key: 'all', label: '全部' },
-    { key: 'society', label: '社会' },
-    { key: 'politics', label: '时政' },
-    { key: 'market', label: '市场' },
+    { key: 'politics', label: '时政要闻' },
+    { key: 'society', label: '社会民生' },
+    { key: 'market', label: '财经商业' },
+    { key: 'tech', label: '科技与AI' },
     { key: 'marketing', label: '品牌营销' },
-    { key: 'copy', label: '文案' },
-    { key: 'script', label: '脚本' }
+    { key: 'creative', label: '广告创意' },
+    { key: 'copy', label: '文案表达' },
+    { key: 'script', label: '影视短剧' }
   ];
   var CAT_LABEL = {};
   CATS.forEach(function (c) { if (c.key !== 'all') CAT_LABEL[c.key] = c.label; });
