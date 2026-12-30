@@ -11,7 +11,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { buildSnapshot, toPublicFeed, ARTICLE_TOTAL, AD_TOTAL, INTERVAL_MINUTES } = require('../cloudfunctions/feedCrawler/lib/crawler');
+const { buildSnapshot, toPublicFeed, bestCategory, CATEGORY_META, CATEGORY_ORDER, ARTICLE_TOTAL, AD_TOTAL, INTERVAL_MINUTES } = require('../cloudfunctions/feedCrawler/lib/crawler');
 
 const ROOT = path.resolve(__dirname, '..');
 const DATA_DIR = path.join(ROOT, 'data');
@@ -70,8 +70,12 @@ async function main() {
   if (prev && Array.isArray(prev.articles) && prev.articles.length) {
     const byCatPrev = {};
     prev.articles.forEach((a) => {
-      if (!a || !a.category) return;
-      (byCatPrev[a.category] = byCatPrev[a.category] || []).push(a);
+      if (!a || !a.category || !a.title) return;
+      // 版块规则可能已升级：先用当前分类器重排上一期文章，再按新版块判断是否需要补齐
+      const best = bestCategory(a, a.category);
+      if (!best || !CATEGORY_META[best]) return;
+      const fixed = Object.assign({}, a, { category: best, categoryLabel: CATEGORY_META[best].label });
+      (byCatPrev[best] = byCatPrev[best] || []).push(fixed);
     });
     const haveId = {};
     const haveTitle = {};
@@ -95,7 +99,11 @@ async function main() {
       }
     });
     if (merged) {
-      snapshot.articles.sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0));
+      snapshot.articles.sort((a, b) => {
+        const ci = CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category);
+        if (ci !== 0) return ci;
+        return (b.publishedAt || 0) - (a.publishedAt || 0);
+      });
       const bc = {};
       snapshot.articles.forEach((a) => { bc[a.category] = (bc[a.category] || 0) + 1; });
       snapshot.counts = snapshot.counts || {};
