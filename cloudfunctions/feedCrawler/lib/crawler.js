@@ -259,12 +259,14 @@ function passesAdQuality(ad) {
   const text = ad.title + ' ' + (ad.summary || '');
   if (COMMON_BLOCK.test(text)) return false;
   if (/招聘|实习|招生|课程培训|抽奖|红包|优惠券|领券|秒杀|满减|直降|折扣|清仓|拼团/.test(text)) return false;
+  // 过滤设计公司/建站公司/代理商的自我推广软文，保留真实品牌广告与创意案例
+  if (/网站建设|官网建设|小程序开发|企业画册|包装设计公司|品牌策划设计|标志设计|logo设计|LOGO设计|高端网站|网站设计|视觉识别系统设计|影视制作公司|营销策划|代运营|SEO优化|全网营销|设计公司怎么选|推荐.*设计公司/.test(text)) return false;
   return true;
 }
 function pickAds(pools, now, recentIds, excludeIds) {
   const social = dedupe(pools.socialbeta || []).filter((x) => !excludeIds[x.id] && passesAdQuality(x));
   const other = dedupe(
-    (pools.digitalingArchive || []).concat(pools.projects || []).concat(pools.adquanArchive || []).concat(pools.adquan || [])
+    (pools.digitalingArchive || []).concat(pools.projects || []).concat(pools.adquanArchive || []).concat(pools.adquan || []).concat(pools.meihuaArchive || [])
   ).filter((x) => !excludeIds[x.id] && passesAdQuality(x));
   const sbBy = {};
   const otherBy = {};
@@ -283,11 +285,33 @@ function pickAds(pools, now, recentIds, excludeIds) {
     if (ca !== cb) return cb - ca;
     return (b.publishedAt || 0) - (a.publishedAt || 0);
   });
+  // 非 SocialBeta 来源（数英/广告门/梅花网）按来源轮流取，避免新接入的梅花网被高频来源挤出每日展示
+  const interleaveBySource = (arr) => {
+    const buckets = {};
+    const order = [];
+    (arr || []).forEach((it) => {
+      const key = it.source || it.sourceKey || '其他';
+      if (!buckets[key]) { buckets[key] = []; order.push(key); }
+      buckets[key].push(it);
+    });
+    const out = [];
+    let round = 0;
+    let added = true;
+    while (added && out.length < (arr || []).length) {
+      added = false;
+      order.forEach((key) => {
+        const it = buckets[key][round];
+        if (it) { out.push(it); added = true; }
+      });
+      round++;
+    }
+    return out;
+  };
   const keys = Array.from(new Set(Object.keys(sbBy).concat(Object.keys(otherBy)))).sort().reverse();
   const picked = [];
   keys.forEach((k) => {
     const sb = sortDesc(sbBy[k]);
-    const ot = sortDesc(otherBy[k]);
+    const ot = interleaveBySource(sortDesc(otherBy[k]));
     const chosen = [];
     const used = {};
     const take = (list, max) => {
@@ -339,7 +363,8 @@ async function runSources(now) {
     ['creative', () => S.fetchCreativeRss()],
     ['socialbeta', () => S.fetchSocialBetaArchive(now)],
     ['digitalingArchive', () => S.fetchDigitalingArchive(now)],
-    ['adquanArchive', () => S.fetchAdquanArchive(now)]
+    ['adquanArchive', () => S.fetchAdquanArchive(now)],
+    ['meihuaArchive', () => S.fetchMeihuaArchive(now)]
   ];
   const results = await Promise.all(
     tasks.map(([name, fn]) =>
@@ -505,6 +530,7 @@ async function buildSnapshot(options = {}) {
     socialbeta: (map.socialbeta || []).map((r) => normalizeAd(r, now)).filter(Boolean),
     digitalingArchive: (map.digitalingArchive || []).map((r) => normalizeAd(r, now)).filter(Boolean),
     adquanArchive: (map.adquanArchive || []).map((r) => normalizeAd(r, now)).filter(Boolean),
+    meihuaArchive: (map.meihuaArchive || []).map((r) => normalizeAd(r, now)).filter(Boolean),
     projects: (map.digitalingProjects || []).map((r) => normalizeAd(r, now)).filter(Boolean),
     adquan: (map.adquan || [])
       .filter((r) => r.cover)
