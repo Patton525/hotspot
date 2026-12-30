@@ -43,6 +43,7 @@ jobs:
           mkdir -p dist
           cp web/index.html dist/index.html
           cp web/version.json dist/version.json
+          cp web/favicon.ico web/favicon-16x16.png web/favicon-32x32.png web/favicon-48x48.png web/favicon-192.png web/favicon-512.png web/apple-touch-icon.png dist/
 
       - name: Record heartbeat
         continue-on-error: true
