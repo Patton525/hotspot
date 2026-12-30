@@ -1,16 +1,13 @@
 ﻿name: diag
 on: workflow_dispatch
 jobs:
-  diag_macos:
-    runs-on: macos-latest
+  diag:
+    runs-on: ubuntu-latest
     steps:
-      - run: echo "macos"; curl -sS -o /tmp/macos.out -w "http=%{http_code} size=%{size_download}\n" -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/124.0 Safari/537.36" --max-time 20 "https://www.digitaling.com/projects/all" || true; head -c 160 /tmp/macos.out || true; echo; curl -sS -o /tmp/macosapi.out -w "api_http=%{http_code} size=%{size_download}\n" -A "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1" --max-time 20 "https://m.digitaling.com/api/getProjects/p/1" || true; head -c 100 /tmp/macosapi.out || true
-  diag_arm:
-    runs-on: ubuntu-24.04-arm
-    steps:
-      - run: echo "arm"; curl -sS -o /tmp/arm.out -w "http=%{http_code} size=%{size_download}\n" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36" --max-time 20 "https://www.digitaling.com/projects/all" || true; head -c 160 /tmp/arm.out || true
-  diag_win:
-    runs-on: windows-latest
-    steps:
-      - shell: pwsh
-        run: try { $r=Invoke-WebRequest -Uri "https://www.digitaling.com/projects/all" -UseBasicParsing -TimeoutSec 20; Write-Output "win http=$($r.StatusCode) len=$($r.Content.Length)" } catch { Write-Output "win ERR $($_.Exception.Message)" }
+      - name: check rsshub instances parallel
+        run: |
+          mkdir -p /tmp/rh
+          check(){ n="$1"; h="$2"; curl -sS -L -o "/tmp/rh/$n.out" -w "http=%{http_code} size=%{size_download} url=%{url_effective}" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36" --max-time 45 "https://$h/digitaling/projects/all" > "/tmp/rh/$n.meta" 2>&1 || true; }
+          export -f check
+          for h in hub.slarker.me rsshub.rss.tips rss.owo.nz rss.wudifeixue.com rss.littlebaby.life rsshub.henry.wang holoxx.f5.si rsshub.umzzz.com rsshub.isrss.com rsshub.email-once.com rss.datuan.dev rss.4040940.xyz rsshub.cups.moe rss.spriple.org rsshub.agrreader.com rsshub.feeded.xyz rsshub.friesport.ac.cn rsshub.mubibai.com; do n=$(echo "$h" | tr '.' '_'); echo "$n|$h"; done | xargs -P 6 -I{} bash -c 'IFS="|" read n h <<< "{}"; check "$n" "$h"'
+          for f in /tmp/rh/*.meta; do n=$(basename "$f" .meta); echo "=== $n ==="; cat "$f"; echo; echo "items=$(grep -c '<item>' /tmp/rh/$n.out 2>/dev/null || true)"; grep -o '<title><!\[CDATA\[[^]]*' "/tmp/rh/$n.out" | head -2 || true; head -c 80 "/tmp/rh/$n.out" | tr '\n' ' '; echo; done
