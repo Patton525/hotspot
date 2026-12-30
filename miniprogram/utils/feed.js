@@ -5,19 +5,25 @@ const fmt = require('./format');
 
 const CATEGORIES = [
   { key: 'all', label: '全部' },
-  { key: 'society', label: '社会' },
-  { key: 'politics', label: '时政' },
-  { key: 'market', label: '市场' },
+  { key: 'politics', label: '时政要闻' },
+  { key: 'society', label: '社会民生' },
+  { key: 'market', label: '财经商业' },
+  { key: 'tech', label: '科技与AI' },
   { key: 'marketing', label: '品牌营销' },
-  { key: 'copy', label: '文案' }
+  { key: 'creative', label: '广告创意' },
+  { key: 'copy', label: '文案表达' },
+  { key: 'script', label: '影视短剧' }
 ];
 
 const CATEGORY_LABEL = {
-  society: '社会',
-  politics: '时政',
-  market: '市场',
+  politics: '时政要闻',
+  society: '社会民生',
+  market: '财经商业',
+  tech: '科技与AI',
   marketing: '品牌营销',
-  copy: '文案'
+  creative: '广告创意',
+  copy: '文案表达',
+  script: '影视短剧'
 };
 
 /** 统一快照结构，补齐缺省字段，避免页面层写大量判空 */
