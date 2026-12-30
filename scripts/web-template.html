@@ -520,6 +520,10 @@ window.__FEED__ = /*__FEED_JSON__*/;
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
     });
   }
+  // 梅花网图床有防盗链，外站直链需去掉 Referer 才能显示封面
+  function imgReferrer(it) {
+    return it && it.cover && /resource\.meihua\.info/.test(it.cover) ? ' referrerpolicy="no-referrer"' : '';
+  }
   function pad2(n) { n = Number(n) || 0; return n < 10 ? '0' + n : '' + n; }
   function toDate(ts) { if (!ts) return null; var d = new Date(Number(ts)); return isNaN(d.getTime()) ? null : d; }
   function fmtClock(ts) { var d = toDate(ts); return d ? pad2(d.getHours()) + ':' + pad2(d.getMinutes()) : '--:--'; }
@@ -707,7 +711,7 @@ window.__FEED__ = /*__FEED_JSON__*/;
       '<h3 class="row__title">' + esc(it.title) + '</h3>' +
       (it.hasSummary ? '<p class="row__summary">' + esc(it.summary) + '</p>' : '') +
       '</div>' +
-      (it.cover ? '<div class="row__thumb"><img class="row__img" src="' + esc(it.cover) + '" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display=\'none\'"></div>' : '') +
+      (it.cover ? '<div class="row__thumb"><img class="row__img" src="' + esc(it.cover) + '"' + imgReferrer(it) + ' alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display=\'none\'"></div>' : '') +
       '</a>';
   }
 
@@ -715,7 +719,7 @@ window.__FEED__ = /*__FEED_JSON__*/;
     var tags = it.tags.map(function (t) { return '<span class="camp__tag"># ' + esc(t) + '</span>'; }).join('');
     return '<a class="camp" href="#/ad/' + encodeURIComponent(it.id) + '">' +
       '<div class="camp__cover"><div class="camp__fallback" aria-hidden="true"><span class="camp__fb-text">' + esc(it.brandText) + '</span></div>' +
-      (it.cover ? '<img class="camp__img" src="' + esc(it.cover) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' : '') +
+      (it.cover ? '<img class="camp__img" src="' + esc(it.cover) + '"' + imgReferrer(it) + ' alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' : '') +
       '<span class="camp__src">' + esc(it.source) + '</span></div>' +
       '<div class="camp__body"><div class="camp__brand">' + esc(it.brandText) + '</div>' +
       '<h3 class="camp__title">' + esc(it.title) + '</h3>' +
