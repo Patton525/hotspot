@@ -4,15 +4,6 @@ jobs:
   diag:
     runs-on: ubuntu-latest
     steps:
-      - name: check digitaling from cloud
+      - name: check proxies from cloud
         run: |
-          echo "--- mobile projects ---"
-          curl -sS -o /tmp/m.html -w "mobile_http=%{http_code} size=%{size_download}\n" -A "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1" --max-time 20 "https://m.digitaling.com/projects" || true
-          grep -o "腾讯：烟火里的AI" /tmp/m.html | head -1 || true
-          grep -o "eImg/cover/[0-9]*/" /tmp/m.html | head -3 || true
-          echo "--- api post ---"
-          curl -sS -o /tmp/a.json -w "api_http=%{http_code} size=%{size_download}\n" -X POST -H "Content-Type: application/x-www-form-urlencoded" -H "X-Requested-With: XMLHttpRequest" -H "Referer: https://www.digitaling.com/projects/all" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" --data "page=1&type=projects/all&indu=0&stamp=1798598400" --max-time 20 "https://www.digitaling.com/api/projectList" || true
-          head -c 160 /tmp/a.json || true
-          echo
-          echo "--- mobile detail ---"
-          curl -sS -o /tmp/d.html -w "detail_http=%{http_code} size=%{size_download}\n" -A "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1" --max-time 20 "https://m.digitaling.com/projects/385482.html" || true
+          for pair in "jina|https://r.jina.ai/https://www.digitaling.com/projects/all" "allorigins|https://api.allorigins.win/raw?url=https%3A%2F%2Fwww.digitaling.com%2Fprojects%2Fall" "codetabs|https://api.codetabs.com/v1/proxy?quest=https://www.digitaling.com/projects/all" "corsproxy|https://corsproxy.io/?url=https%3A%2F%2Fwww.digitaling.com%2Fprojects%2Fall"; do name="${pair%%|*}"; url="${pair#*|}"; echo "--- $name ---"; curl -sS -L -o "/tmp/$name.out" -w "http=%{http_code} size=%{size_download}\n" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36" --max-time 35 "$url" || true; head -c 260 "/tmp/$name.out" || true; echo; grep -o "腾讯：烟火里的AI" "/tmp/$name.out" | head -1 || true; done
