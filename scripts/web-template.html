@@ -14,8 +14,8 @@
 <link rel="icon" type="image/x-icon" href="favicon.ico?v=20261230" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261230" />
 <style>
-/* finesse · register=brand · A=ink+hotpink+electric-yellow-on-crumpled-cream · B=heavy-sans-editorial+serif-display · C=zine-collage-with-tagboard
- * D=CSS+paper-texture+filter-ui · E=dopamine-scrapbook · SOUL=9 SPECTACLE=7 DENSITY=8 */
+/* finesse · register=brand · A=ink+hotpink+yellow-on-crumpled-cream · B=heavy-sans-editorial+serif-display · C=zine-collage-with-tagboard
+ * D=CSS+paper-texture+filter-ui · E=two-accent-scrapbook · SOUL=9 SPECTACLE=6 DENSITY=8 */
 @font-face{font-family:"Source Han Serif CN";src:url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-serif-cn/source-han-serif-cn-semi-bold.otf") format("opentype");font-weight:600;font-style:normal;font-display:swap;}
 @font-face{font-family:"Source Han Sans SC VF";src:url("https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/infinite-canvas/fonts/v1/source-han-sans-sc-vf/source-han-sans-sc-vf.otf") format("opentype");font-weight:250 900;font-style:normal;font-display:swap;}
 
@@ -877,6 +877,100 @@ h1,h2,h3,p,dl,dd,dt{margin:0;}
   .tagboard__label{font-size:11px;padding:4px 8px;}
 }
 
+/* ——— 色彩删减：墨黑 + 纸白 + 桃粉 + 荧光黄 ——— */
+:root{
+  --dopa-cyan:#EFE2CC;
+  --dopa-lime:#FFE24A;
+  --dopa-orange:#FFE24A;
+  --dopa-lilac:#FFDCE8;
+}
+
+/* 顶栏：去掉四色彩条，保留一道荧光黄底线与黑底选中胶囊 */
+.topnav{box-shadow:inset 0 -4px 0 var(--dopa-yellow);border-bottom:1.5px solid var(--ink);}
+.topnav::after{display:none;}
+.topnav__brand .b-mark{box-shadow:1px 1px 0 var(--ink);}
+.topnav__right{box-shadow:none;}
+.topnav__right::before{background:var(--dopa-yellow);border-color:var(--ink);}
+
+/* 报头：黄色高亮 + 单一桃粉投影，其余回归纸白 */
+.masthead::before{background:var(--dopa-yellow);}
+.masthead::after{background:var(--newsprint-deep);opacity:.85;border-color:rgba(20,17,13,.26);}
+.masthead__main::before{background:radial-gradient(ellipse at center,rgba(255,226,74,.62),rgba(255,226,74,.22) 48%,transparent 72%);}
+.masthead__kicker{box-shadow:none;}
+.masthead__kicker::before{color:var(--dopa-yellow);}
+.masthead__date{background:rgba(255,249,238,.88);border:1.5px solid var(--ink);box-shadow:none;color:var(--ink);}
+.masthead__title{text-shadow:4px 4px 0 var(--dopa-pink);}
+.masthead__title::before{background:var(--dopa-yellow);box-shadow:none;}
+.masthead__subtitle{background:rgba(255,249,238,.88);border:1px solid var(--rule-strong);box-shadow:none;}
+.masthead__topics{gap:6px;}
+.masthead__topic{background:rgba(255,249,238,.88)!important;border:1px solid var(--rule-strong);box-shadow:none;transform:none!important;color:var(--ink-2);font-weight:700;letter-spacing:.04em;}
+
+/* 状态条：单一黄色标记，去多色条纹与粉投影 */
+.updater{box-shadow:4px 4px 0 rgba(20,17,13,.18);}
+.updater::before{width:4px;background:var(--dopa-yellow);}
+.updater__dot--live,.updater__dot--local{background:var(--dopa-yellow);box-shadow:0 0 0 3px rgba(255,226,74,.22);}
+
+/* 筛选胶囊：黑底 + 黄计数，去掉粉色投影 */
+.chip.on{box-shadow:none;}
+.chip:hover{background:rgba(255,226,74,.6);}
+
+/* 栏目标签：统一纸白描边，仅广告灵感保留黄色 */
+.tag,.tag.cat--society,.tag.cat--politics,.tag.cat--market,.tag.cat--marketing,.tag.cat--copy,.tag.cat--script{background:rgba(255,249,238,.92)!important;color:var(--ink)!important;box-shadow:none;font-weight:700;}
+.tag--camp,.kind--camp{background:var(--dopa-yellow)!important;color:var(--ink)!important;box-shadow:none;}
+
+/* 区块标题与时间归档：去彩色投影，保留荧光笔黄 */
+.section-head__meta{box-shadow:none;}
+.timeboard{background:rgba(255,249,238,.74);box-shadow:4px 4px 0 rgba(20,17,13,.14);}
+.timeboard::before{background:var(--dopa-yellow);}
+.timeboard::after{display:none;}
+.timeboard__kicker{color:var(--ink-2);}
+.tchip.on{box-shadow:none;}
+
+/* 头条主稿：纸白底 + 黑描边 + 黄角标，去掉粉色按钮与彩色投影 */
+.hero{box-shadow:5px 6px 0 rgba(20,17,13,.18);}
+.hero:hover{box-shadow:6px 7px 0 rgba(20,17,13,.28);}
+.hero__badge{background:var(--dopa-yellow);border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);color:var(--ink);}
+.hero__more{background:none;border:0;box-shadow:none;padding:0;border-radius:0;color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:800;}
+
+/* 文章序号：统一纸白圆贴，不再四色轮换 */
+.row:nth-child(n) .row__seq{background:rgba(255,249,238,.9);border-color:var(--ink);box-shadow:none;color:var(--ink);}
+
+/* 灵感标签带：改回纸白纸条，黑底标签与选中态 */
+.tagboard{background:rgba(255,249,238,.74);border:1.5px solid var(--ink);box-shadow:3px 3px 0 rgba(20,17,13,.16);}
+.tagboard__label{background:var(--ink);color:var(--newsprint);}
+.tagchip:hover{background:var(--dopa-yellow);}
+.tagchip.on{background:var(--ink);color:var(--newsprint);box-shadow:none;}
+.filter-summary{background:rgba(255,249,238,.86);}
+.filter-summary__chip{background:rgba(255,249,238,.95);border-color:var(--rule-strong);color:var(--ink);}
+.filter-summary__reset:hover{background:var(--dopa-yellow);color:var(--ink);}
+
+/* 广告卡：胶带统一荧光黄，箭头改墨黑，去掉粉色投影与粉字 */
+.camp:nth-child(n)::before{background:var(--dopa-yellow);}
+.camp:hover{box-shadow:5px 6px 0 rgba(20,17,13,.28);}
+.camp__brand{color:var(--ink-2);}
+.camp__arrow{background:var(--ink);border-color:var(--ink);box-shadow:none;color:var(--newsprint);}
+.loadmore-btn:hover{background:#FFD01C;color:var(--ink);}
+
+/* 空状态、收藏与详情：同色系收口 */
+.empty{box-shadow:4px 4px 0 rgba(20,17,13,.14);}
+.empty__btn{box-shadow:none;}
+.empty__btn:hover{background:var(--dopa-yellow);color:var(--ink);}
+.clip-note__mark:nth-child(2),.clip-note__mark:nth-child(3){background:rgba(255,255,255,.45);}
+.card__label{background:var(--dopa-yellow);box-shadow:none;}
+.btn.is-copied{background:var(--dopa-yellow);}
+.toast{box-shadow:3px 3px 0 rgba(20,17,13,.25);}
+.modal__box{box-shadow:6px 6px 0 rgba(20,17,13,.18);}
+
+/* 底部导航与阅读进度：去四色顶线，选中图标回到黄色圆贴 */
+.tabbar{box-shadow:0 -2px 0 rgba(20,17,13,.1);}
+.tabbar::before{display:none;}
+.tabbar a.on svg{background:var(--dopa-yellow);box-shadow:1px 1px 0 var(--ink);}
+.read-progress{background-image:none;background-color:var(--dopa-pink);}
+
+@media (max-width:899px){
+  .masthead__title{text-shadow:3px 3px 0 var(--dopa-pink);}
+  .topnav{box-shadow:none;}
+}
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important;animation:none !important;}
   .press-ripple{display:none !important;}
