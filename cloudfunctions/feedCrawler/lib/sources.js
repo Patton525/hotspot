@@ -679,10 +679,16 @@ async function fetchDigitalingArchive(now) {
     const pages = [];
     for (let p = start; p < start + 2 && p <= maxPages; p++) pages.push(p);
     const results = await Promise.all(
-      pages.map((p) => fetchOne(p).catch(() => ({ ok:false, items: [] })))
+      pages.map((p) => fetchOne(p)
+        .then((r) => Object.assign({ page: p }, r))
+        .catch((err) => ({ ok: false, items: [], page: p, err: err && err.message ? err.message : String(err) })))
     );
     for (const r of results) {
-      if (!r.ok || !r.items.length) { stop = true; continue; }
+      if (!r.ok || !r.items.length) {
+        if (!r.ok) console.warn('[digitalingArchive] page ' + r.page + ' failed: ' + (r.err || 'empty response'));
+        stop = true;
+        continue;
+      }
       let pageMax = 0;
       let sawOld = false;
       r.items.forEach((raw) => {
@@ -705,6 +711,7 @@ async function fetchDigitalingArchive(now) {
   fetched.forEach(add);
   (cache.items || []).forEach(add);
   const all = [...merged.values()].sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0));
+  console.log('[digitalingArchive] refreshed: fetched=' + fetched.length + ', total=' + all.length);
 
   if (fetched.length || !cache.items.length) {
     try {
@@ -794,7 +801,9 @@ async function fetchMeihuaArchive(now) {
     const res = await fetchText('https://www.meihua.info/shots!2!0!0!0!0', { timeout: 16000 });
     const m = res.body.match(/"clientCode":"([a-zA-Z0-9]+)"/);
     if (m) client = m[1];
-  } catch (e) { /* 页面无法访问时用兜底 client */ }
+  } catch (e) {
+    console.warn('[meihuaArchive] 列表页获取 clientCode 失败，使用兜底 client：' + (e && e.message ? e.message : String(e)));
+  }
   if (!client) client = MH_CLIENT_FALLBACK;
 
   const existingUrls = new Set((cache.items || []).map((it) => it.url).filter(Boolean));
@@ -806,10 +815,16 @@ async function fetchMeihuaArchive(now) {
     const pages = [];
     for (let p = start; p < start + 3 && p <= MH_MAX_PAGES; p++) pages.push(p);
     const results = await Promise.all(
-      pages.map((p) => fetchMeihuaPage(p, client).catch(() => ({ ok: false, items: [] })))
+      pages.map((p) => fetchMeihuaPage(p, client)
+        .then((r) => Object.assign({ page: p }, r))
+        .catch((err) => ({ ok: false, items: [], page: p, err: err && err.message ? err.message : String(err) })))
     );
     for (const r of results) {
-      if (!r.ok || !r.items.length) { stop = true; continue; }
+      if (!r.ok || !r.items.length) {
+        if (!r.ok) console.warn('[meihuaArchive] page ' + r.page + ' failed: ' + (r.err || 'empty response'));
+        stop = true;
+        continue;
+      }
       let pageMax = 0;
       let sawOld = false;
       r.items.forEach((raw) => {
@@ -832,6 +847,7 @@ async function fetchMeihuaArchive(now) {
   fetched.forEach(add);
   (cache.items || []).forEach(add);
   const all = [...merged.values()].sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0));
+  console.log('[meihuaArchive] refreshed: fetched=' + fetched.length + ', total=' + all.length);
 
   if (fetched.length || !cache.items.length) {
     try {
