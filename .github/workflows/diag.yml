@@ -4,6 +4,9 @@ jobs:
   diag:
     runs-on: ubuntu-latest
     steps:
-      - name: check digitaling apis from cloud
+      - name: check translated proxies
         run: |
-          for pair in "m_api|https://m.digitaling.com/api/getProjects/p/1" "www_api|https://www.digitaling.com/api/getProjects/p/1" "m_year|https://m.digitaling.com/api/getProjects/year/2026/p/1" "m_hot|https://m.digitaling.com/api/hotViewProjects"; do name="${pair%%|*}"; url="${pair#*|}"; echo "--- $name ---"; curl -sS -o "/tmp/$name.out" -w "http=%{http_code} size=%{size_download}\n" -A "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1" --max-time 20 "$url" || true; head -c 220 "/tmp/$name.out" || true; echo; done
+          for pair in "gtranslate|https://www-digitaling-com.translate.goog/projects/all?_x_tr_sl=auto&_x_tr_tl=zh-CN&_x_tr_hl=zh-CN" "mstranslate|https://www.translatetheweb.com/?from=&to=zh-CHS&a=https%3A%2F%2Fwww.digitaling.com%2Fprojects%2Fall" "baidu|https://fanyi.baidu.com/transpage?query=https%3A%2F%2Fwww.digitaling.com%2Fprojects%2Fall&from=auto&to=zh&source=url&render=1"; do name="${pair%%|*}"; url="${pair#*|}"; echo "--- $name ---"; curl -sS -L -o "/tmp/$name.out" -w "http=%{http_code} size=%{size_download} url=%{url_effective}\n" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36" --max-time 35 "$url" || true; head -c 300 "/tmp/$name.out" || true; echo; grep -o "腾讯：烟火里的AI" "/tmp/$name.out" | head -1 || true; done
+          echo "--- 403 body ---"
+          curl -sS -o /tmp/403.out -w "http=%{http_code} size=%{size_download}\n" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36" --max-time 20 "https://www.digitaling.com/projects/all" || true
+          head -c 700 /tmp/403.out || true
